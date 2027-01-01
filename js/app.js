@@ -1,3 +1,4 @@
+import { saveFile } from './native.js'; // keep first: it prepares the voice for the Android app
 import { $, $$, esc, icon, toast } from './ui.js';
 import { store } from './store.js';
 import { art } from './art.js';
@@ -135,7 +136,7 @@ function me() {
     <h2 class="sec">Learners on this phone</h2><div class="chips">${store.users.map(u => `<button data-u="${esc(u.id)}" aria-pressed="${u.id === store.user.id}">${esc(u.name)}</button>`).join('')}</div>
     <form id="add" class="line2"><input id="newname" maxlength="24" placeholder="Name of new learner" aria-label="Name of new learner" required><button class="btn small">Add learner</button></form>
     <h2 class="sec">Your progress file</h2><p class="tip">Progress lives on this phone. Download a copy before you change phones or clear your browser.</p><div class="two"><button class="btn ghost" id="bk">Download copy</button><label class="btn ghost">Load a copy<input type="file" id="rs" accept=".json,application/json" hidden></label></div>
-    <p class="ver">TaraManeho ${esc(VERSION)}. A study helper, not an LTO app. Fees and rules change, so confirm with LTO or your school.</p></div>`;
+    <p class="ver">TaraManeho ${VERSION === 'dev' ? '(built-in copy)' : esc(VERSION)}. A study helper, not an LTO app. Fees and rules change, so confirm with LTO or your school.</p></div>`;
   const redo = () => { const y = scrollY; me(); scrollTo(0, y); };
   $$('[data-g]').forEach(b => b.onclick = () => { d.settings.goal = +b.dataset.g; store.save(); redo(); });
   $$('[data-j]').forEach(b => b.onchange = () => { d.journey[b.dataset.j] = b.checked; store.save(); });
@@ -146,7 +147,7 @@ function me() {
   $('#nm').onchange = async e => { const n = e.target.value.trim(); if (n) { await store.rename(n); redo(); } };
   $$('[data-u]').forEach(b => b.onclick = async () => { await store.switchTo(b.dataset.u); homeY = 0; redo(); toast(`Learning as ${store.user.name}`); });
   $('#add').onsubmit = async e => { e.preventDefault(); const n = $('#newname').value.trim(); if (n) { await store.addUser(n); redo(); toast(`${n} added`); } };
-  $('#bk').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([store.backup()], { type: 'application/json' })); a.download = `taramaneho-${store.today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  $('#bk').onclick = () => { if (saveFile) return saveFile(`taramaneho-${store.today()}.json`, store.backup()); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([store.backup()], { type: 'application/json' })); a.download = `taramaneho-${store.today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   $('#rs').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { await store.restore(await f.text()); redo(); toast('Progress loaded'); } catch { toast('That file is not a TaraManeho copy. Choose the .json you downloaded here.'); } };
 }
 

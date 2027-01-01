@@ -18,6 +18,12 @@ offline. When you push to GitHub, the phone updates itself. Nothing to reinstall
 
 Open that address in **Chrome on Android**, tap the three dots, then **Add to Home screen > Install**.
 
+## Or install the APK
+
+`TaraManeho.apk` is the same app as an Android package. It opens the live site, so it updates from GitHub too, and it
+carries a built-in copy for when there is no internet. Rebuild it only if the `android` folder changes (`android/build.sh`).
+Use **either** the APK **or** the Chrome install: each keeps its own progress. The signing key is **not** in this repository.
+
 ## Update it (any time)
 
 Edit in VS Code, then in Source Control type a short message, click **Commit**, then **Sync Changes**.
