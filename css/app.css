@@ -175,3 +175,8 @@ h1,.askq{font-weight:800;line-height:1.12;letter-spacing:-.01em}
 .season{padding:0;border-top:1px solid var(--line)}.season h2{font-size:1.38rem;line-height:1.15}.season summary p{color:var(--soft)}.season small{color:var(--good)}.season.zero small{color:var(--soft)}.season .eps{padding-bottom:10px}
 .sharedhead{border-top:0;margin-top:26px;padding-bottom:14px}
 @media(max-height:700px){.scene .pic{max-height:47dvh}.line{padding-top:16px}}
+
+/* log in */
+.login .pic{height:min(31dvh,280px);overflow:hidden}.logbox{padding:20px 20px 32px}.logbox .logo{font-family:var(--d);font-weight:800}.logbox h1{font-size:2rem;margin:4px 0}.login form{display:grid;gap:14px;margin-top:18px}.login label{font-weight:700;display:grid;gap:6px}
+.login input:not([type=checkbox]){height:52px;border:0;border-radius:12px;padding:0 14px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--soft);font-size:1.05rem;font-weight:500;width:100%}.login .show{display:flex;align-items:center;gap:10px;font-weight:500;min-height:32px}.login .show input{width:22px;height:22px;accent-color:var(--brand)}
+.login .bad:empty{display:none}.login .bad{font-weight:700}.swap{margin-top:16px;text-align:center}.swap button{color:var(--brand);font-weight:800;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 6px}.login .tip{margin-top:10px;font-size:.93rem;text-align:center}.btn.wide{width:100%;margin-top:12px}.btn:disabled{opacity:.6}

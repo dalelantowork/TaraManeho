@@ -1,6 +1,7 @@
 # Adding real accounts later
 
-Today every learner is saved on the phone. The app is built so that real accounts (email and
+Today accounts (name and password) are saved on the phone only. They keep two people on one phone apart, but do not
+follow you to another phone. The app is built so that real accounts (email and
 password, progress on any phone) need **one new file, no changes to the screens**.
 
 All reading and writing goes through `js/store.js`, which talks to an "adapter" with four functions:

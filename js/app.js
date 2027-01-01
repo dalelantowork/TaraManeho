@@ -9,6 +9,7 @@ import { NUMBERS, RITUAL, JOURNEY, CAR_NUMBERS, CAR_RITUAL, CAR_JOURNEY } from '
 import { best, PASS, readiness, surprise, testsPassed } from './memory.js';
 import { player } from './player.js';
 import { testView, controlView, ask } from './quiz.js';
+import { needsLogin, loginView } from './login.js';
 import { VERSION } from './version.js';
 
 const root = $('#app'), nav = $('#nav');
@@ -139,8 +140,7 @@ function me() {
     <h2 class="sec">Settings</h2><label class="line2"><span>Play scenes automatically</span><input type="checkbox" class="sw" id="auto" ${d.settings.auto ? 'checked' : ''}></label><label class="line2"><span>Read scenes aloud</span><input type="checkbox" class="sw" id="voice" ${d.settings.voice ? 'checked' : ''}></label>
     <label class="line2"><span>Story sounds</span><input type="checkbox" class="sw" id="fx" ${d.settings.fx ? 'checked' : ''}></label>
     <label class="line2"><span>Your name</span><input id="nm" maxlength="24" value="${esc(store.user.name)}"></label>
-    <h2 class="sec">Learners on this phone</h2><div class="chips">${store.users.map(u => `<button data-u="${esc(u.id)}" aria-pressed="${u.id === store.user.id}">${esc(u.name)}</button>`).join('')}</div>
-    <form id="add" class="line2"><input id="newname" maxlength="24" placeholder="Name of new learner" aria-label="Name of new learner" required><button class="btn small">Add learner</button></form>
+    <h2 class="sec">Account</h2><p class="tip">Logged in as <b>${esc(store.user.name)}</b>. Your progress is saved automatically.</p><button class="btn ghost wide" id="lo">Log out</button>
     <h2 class="sec">Your progress file</h2><p class="tip">Progress lives on this phone. Download a copy before you change phones or clear your browser.</p><div class="two"><button class="btn ghost" id="bk">Download copy</button><label class="btn ghost">Load a copy<input type="file" id="rs" accept=".json,application/json" hidden></label></div>
     <p class="ver">TaraManeho ${VERSION === 'dev' ? '(built-in copy)' : esc(VERSION)}. A study helper, not an LTO app. Fees and rules change, so confirm with LTO or your school.</p></div>`;
   const redo = () => { const y = scrollY; me(); scrollTo(0, y); };
@@ -152,9 +152,8 @@ function me() {
   $('#auto').onchange = e => { d.settings.auto = e.target.checked; store.save(); };
   $('#voice').onchange = e => { d.settings.voice = e.target.checked; store.save(); };
   $('#fx').onchange = e => { d.settings.fx = e.target.checked; store.save(); };
-  $('#nm').onchange = async e => { const n = e.target.value.trim(); if (n) { await store.rename(n); redo(); } };
-  $$('[data-u]').forEach(b => b.onclick = async () => { await store.switchTo(b.dataset.u); homeY = 0; redo(); toast(`Learning as ${store.user.name}`); });
-  $('#add').onsubmit = async e => { e.preventDefault(); const n = $('#newname').value.trim(); if (n) { await store.addUser(n); redo(); toast(`${n} added`); } };
+  $('#nm').onchange = async e => { const n = e.target.value.trim(); if (n && !await store.rename(n)) toast('That name is taken'); redo(); };
+  $('#lo').onclick = () => { store.logout(); homeY = 0; query = ''; filter = 'all'; opened.clear(); closed.clear(); history.replaceState(null, '', '#/'); route(); };
   $('#bk').onclick = () => { if (saveFile) return saveFile(`taramaneho-${store.today()}.json`, store.backup()); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([store.backup()], { type: 'application/json' })); a.download = `taramaneho-${store.today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   $('#rs').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { await store.restore(await f.text()); redo(); toast('Progress loaded'); } catch { toast('That file is not a TaraManeho copy. Choose the .json you downloaded here.'); } };
 }
@@ -163,6 +162,7 @@ function me() {
 const TABS = [['', 'tv', 'Watch'], ['notes', 'note', 'Remember'], ['tests', 'test', 'Tests'], ['me', 'me', 'Me']];
 function route() {
   leave(); leave = () => {}; if ($('#pop').open) $('#pop').close();
+  if (needsLogin()) { nav.hidden = true; document.body.classList.add('isfull'); scrollTo(0, 0); return loginView(root, route); }
   const [page = '', id] = location.hash.replace(/^#\/?/, '').split('/');
   const full = ['ep', 'test', 'controls'].includes(page);
   nav.hidden = full; document.body.classList.toggle('isfull', full);
