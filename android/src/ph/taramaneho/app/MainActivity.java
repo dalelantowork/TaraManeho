@@ -41,7 +41,9 @@ public class MainActivity extends Activity {
     super.onCreate(state);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     web = new WebView(this);
-    web.setBackgroundColor(0xFF1D0E35);
+    int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+    boolean day = hour >= 6 && hour < 18;
+    paint(day ? 0xFFF3F6F4 : 0xFF15252D, day);
     setContentView(web);
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);
@@ -82,6 +84,16 @@ public class MainActivity extends Activity {
         runOnUiThread(new Runnable() { @Override public void run() { if (!isFinishing()) web.loadUrl(HOME); } });
       }
     }).start();
+  }
+
+  /** Status bar, navigation bar and page background follow the app's day or night colors. */
+  @SuppressWarnings("deprecation")
+  void paint(int color, boolean light) {
+    web.setBackgroundColor(color);
+    getWindow().setStatusBarColor(color);
+    boolean navIcons = android.os.Build.VERSION.SDK_INT >= 26;
+    getWindow().setNavigationBarColor(light && !navIcons ? 0xFF17323D : color);
+    getWindow().getDecorView().setSystemUiVisibility(light ? 0x2000 | (navIcons ? 0x10 : 0) : 0);
   }
 
   static boolean siteIsUp() {
@@ -142,6 +154,10 @@ public class MainActivity extends Activity {
   class Bridge {
     @JavascriptInterface public void speak(String text, String id) {
       if (!voiceReady || tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) voice(id, false);
+    }
+    @JavascriptInterface public void bars(final String color, final boolean light) {
+      if (!color.matches("#[0-9A-Fa-f]{6}")) return;
+      runOnUiThread(new Runnable() { @Override public void run() { if (web != null) paint(android.graphics.Color.parseColor(color), light); } });
     }
     @JavascriptInterface public void hush() { if (voiceReady) tts.stop(); }
     @JavascriptInterface public void save(final String name, final String text) {

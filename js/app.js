@@ -1,6 +1,7 @@
 import { saveFile } from './native.js'; // keep first: it prepares the voice for the Android app
 import { $, $$, esc, icon, toast } from './ui.js';
 import { store } from './store.js';
+import { look, setLook } from './look.js';
 import { art } from './art.js';
 import { signSvg } from './signs.js';
 import { SERIES, EPISODES, SIGNS } from '../data/index.js';
@@ -11,6 +12,7 @@ import { testView, controlView, ask } from './quiz.js';
 import { VERSION } from './version.js';
 
 const root = $('#app'), nav = $('#nav');
+const opened = new Set(), closed = new Set(); // seasons the person opened or closed by hand
 let leave = () => {}, filter = 'all', query = '', homeY = 0, noteMode = 'numbers', popTimer;
 const D = () => store.data;
 const S = () => SERIES.find(s => s.id === D().settings.series) || SERIES[0]; // the series being watched now
@@ -41,7 +43,8 @@ function list() {
   const keep = e => filter === 'all' || (filter === 'new' && !D().watched[e.id]) || (filter === 'seen' && D().watched[e.id]) || (filter === 'saved' && D().saved[e.id]);
   const block = (s, title) => {
     const eps = s.items.filter(x => !x.test), items = s.items.filter(x => x.test ? filter === 'all' && s.items[0].series === S() : keep(x)); if (!items.length) return '';
-    return `<section class="season"><header><h2>${title}</h2><p>${esc(s.about)}</p><small>${eps.filter(e => D().watched[e.id]).length} of ${eps.length} watched</small></header><ul class="eps">${items.map(x => x.test ? testRow(x) : row(x)).join('')}</ul></section>`;
+    const seen = eps.filter(e => D().watched[e.id]).length, open = filter !== 'all' || opened.has(s.id) || (!closed.has(s.id) && nextUp()?.season === s);
+    return `<details class="season ${seen ? '' : 'zero'}" data-season="${s.id}" ${open ? 'open' : ''}><summary><div><h2>${title}</h2><p>${esc(s.about)}</p><small>${seen} of ${eps.length} watched</small></div></summary><ul class="eps">${items.map(x => x.test ? testRow(x) : row(x)).join('')}</ul></details>`;
   };
   const own = S().seasons.map((s, i) => block(s, `${i + 1}. ${esc(s.title)}`)).join(''), sh = S().shared.map(s => block(s, esc(s.title))).join('');
   const out = own + (sh ? `<p class="sharedhead"><b>Road rules for every driver</b>These come from the motor series and count for cars too. Already watched? You are done.</p>${sh}` : '');
@@ -71,6 +74,7 @@ function home() {
   $$('.series button').forEach(b => b.onclick = () => { D().settings.series = b.dataset.s; store.save(); paint(); scrollTo(0, 0); });
   q.oninput = () => { query = q.value; paint(); };
   $$('.chips button').forEach(b => b.onclick = () => { filter = b.dataset.f; paint(); });
+  $('#list').addEventListener('click', e => { const s = e.target.closest('summary'); if (!s) return; const id = s.parentElement.dataset.season, was = s.parentElement.open; (was ? closed : opened).add(id); (was ? opened : closed).delete(id); });
   $('#list').onclick = e => {
     const b = e.target.closest('[data-mark]'); if (!b) return; const id = b.dataset.mark;
     if (D().watched[id]) { delete D().watched[id]; toast('Marked as not watched'); } else { D().watched[id] = Date.now(); delete D().place[id]; import('./memory.js').then(m => { m.learned(id); store.save(); }); toast('Marked as watched'); }
@@ -130,6 +134,8 @@ function me() {
     <h2 class="sec">Your plan</h2><div class="line2"><span>Episodes a day</span><div class="seg">${[1, 2, 3, 4].map(n => `<button data-g="${n}" aria-pressed="${n === d.settings.goal}">${n}</button>`).join('')}</div></div><p class="tip">${left ? `At this pace you finish on <b>${fmt(end)}</b>.` : 'All episodes watched. Keep passing mock exams.'}</p>
     <h2 class="sec">Road to your license</h2><ol class="journey">${(isCar() ? CAR_JOURNEY : JOURNEY).map(([k, t, p]) => `<li><label><input type="checkbox" data-j="${k}" ${d.journey[k] ? 'checked' : ''}><span><b>${t}</b>${p}</span></label></li>`).join('')}</ol>
     ${isCar() ? '' : `<label class="line2"><span>Date on your student permit</span><input type="date" id="pd" value="${esc(d.journey.permitDate || '')}"></label>${permit}`}
+    <h2 class="sec">Look</h2><div class="line2"><span>Colors</span><div class="seg">${[['auto', 'Auto'], ['day', 'Day'], ['night', 'Night']].map(([k, t]) => `<button data-look="${k}" aria-pressed="${look.theme === k}">${t}</button>`).join('')}</div></div><p class="tip">Auto uses day colors from 6 AM to 6 PM, and night colors after.</p>
+    <div class="line2"><span>Text size</span><div class="seg">${[['normal', 'Normal'], ['large', 'Large']].map(([k, t]) => `<button data-size="${k}" aria-pressed="${look.size === k}">${t}</button>`).join('')}</div></div>
     <h2 class="sec">Settings</h2><label class="line2"><span>Play scenes automatically</span><input type="checkbox" class="sw" id="auto" ${d.settings.auto ? 'checked' : ''}></label><label class="line2"><span>Read scenes aloud</span><input type="checkbox" class="sw" id="voice" ${d.settings.voice ? 'checked' : ''}></label>
     <label class="line2"><span>Story sounds</span><input type="checkbox" class="sw" id="fx" ${d.settings.fx ? 'checked' : ''}></label>
     <label class="line2"><span>Your name</span><input id="nm" maxlength="24" value="${esc(store.user.name)}"></label>
@@ -138,6 +144,8 @@ function me() {
     <h2 class="sec">Your progress file</h2><p class="tip">Progress lives on this phone. Download a copy before you change phones or clear your browser.</p><div class="two"><button class="btn ghost" id="bk">Download copy</button><label class="btn ghost">Load a copy<input type="file" id="rs" accept=".json,application/json" hidden></label></div>
     <p class="ver">TaraManeho ${VERSION === 'dev' ? '(built-in copy)' : esc(VERSION)}. A study helper, not an LTO app. Fees and rules change, so confirm with LTO or your school.</p></div>`;
   const redo = () => { const y = scrollY; me(); scrollTo(0, y); };
+  $$('.seg [data-look]').forEach(b => b.onclick = () => { setLook({ theme: b.dataset.look }); redo(); });
+  $$('.seg [data-size]').forEach(b => b.onclick = () => { setLook({ size: b.dataset.size }); redo(); });
   $$('[data-g]').forEach(b => b.onclick = () => { d.settings.goal = +b.dataset.g; store.save(); redo(); });
   $$('[data-j]').forEach(b => b.onchange = () => { d.journey[b.dataset.j] = b.checked; store.save(); });
   if ($('#pd')) $('#pd').onchange = e => { d.journey.permitDate = e.target.value; store.save(); redo(); };

@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1D0E35",
-  "theme_color": "#1D0E35",
+  "background_color": "#F3F6F4",
+  "theme_color": "#F3F6F4",
   "lang": "en-PH",
   "categories": ["education"],
   "icons": [

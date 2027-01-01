@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TaraManeho</title>
 <meta name="description" content="Learn to ride and pass your LTO exam, one short episode at a time.">
-<meta name="theme-color" content="#1D0E35">
+<meta name="theme-color" content="#F3F6F4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>/* pick day or night before the first paint */
+(function(){var t='auto';try{t=(JSON.parse(localStorage.getItem('taramaneho:look'))||{}).theme||t}catch(e){}var h=new Date().getHours();document.documentElement.dataset.theme=t==='night'||(t==='auto'&&(h<6||h>=18))?'night':'day'})()</script>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
