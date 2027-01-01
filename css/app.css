@@ -130,3 +130,9 @@ dialog{border:0;padding:0;background:var(--ube);color:var(--rice);border-radius:
 /* reviewer */
 .daily{display:flex;align-items:center;gap:14px;margin:6px 16px 4px;padding:14px 16px;border-radius:14px;background:var(--plum)}.daily div{flex:1}.daily p{color:var(--dim);font-size:.95rem;line-height:1.35}.daily strong{color:var(--mango);white-space:nowrap}.page .daily{margin:14px 0 0}
 .revs{border-top:1px solid var(--plum)}.revs li{border-bottom:1px solid var(--plum)}.revs a{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0}.revs span{flex:1;line-height:1.3}.revs b{display:block}.revs small{color:var(--dim);font-size:.9rem}.revs strong{color:var(--mango)}
+
+/* choose a story */
+.series{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 16px 12px;padding:4px;background:var(--plum);border-radius:14px}.series button{min-height:54px;border-radius:11px;line-height:1.2}.series b{display:block;font-size:1.06rem}.series small{font-size:.86rem;color:var(--dim)}.series [aria-pressed=true]{background:var(--mango);color:var(--deep)}.series [aria-pressed=true] small{color:var(--deep)}
+.sharedhead{margin:34px 16px 0;padding-top:20px;border-top:4px solid var(--mango);color:var(--dim);line-height:1.4}.sharedhead b{display:block;font-family:var(--d);font-weight:400;font-size:1.28rem;color:var(--rice)}
+.scene .an-back{animation:an-back 2.6s ease-in-out infinite alternate}@keyframes an-back{from{transform:translateX(16px)}to{transform:translateX(-14px)}}
+.scene .an-door{transform-box:fill-box;transform-origin:100% 100%;animation:an-door .5s .5s ease-out backwards}@keyframes an-door{from{transform:rotate(62deg) scale(.9)}}

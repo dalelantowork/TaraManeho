@@ -30,10 +30,10 @@ export default {
     { id: 'kotse', title: 'Questions About Cars', hook: '“I ride a motor. Why are they asking about seat belts?”', level: 'Must know', link: 'belt', video: 'seat belt law child car seat law Philippines RA 8750 RA 11229',
       scenes: [
         ['say:migs:The exam does not care what you ride.', 'The theory exam covers **road rules for all vehicles**, so expect a few car questions. Learn them now and you will reuse them for your electric car.'],
-        ['vs:Seat belt;RA 8750;front seats|Child seat;RA 11229;12 and below', '**Seat belts** are required in front, and wise in every seat. **Children 6 and below** may not sit in front. Children **12 and below** need a **child car seat**, unless they are taller than 150 cm.'],
+        ['vs:Seat belt;RA 8750;everyone|Child seat;RA 11229;12 and below', '**Seat belts** are for everyone in a private car. **Children 6 and below** may not sit in front. Children **12 and below** need a **child car seat**, unless they are taller than 150 cm.'],
         ['list:Seat,Mirrors,Seat belt,Handbrake,Start', 'The order before driving a car: **seat, mirrors, seat belt**, then start. Parking: gear or P, **handbrake**, engine off.'],
         ['vs:Uphill;with curb;wheels left|Downhill;or no curb;wheels right', 'Parking a car on a slope: **downhill**, turn the wheels **toward the curb**. **Uphill with a curb**, turn them **away**. If it rolls, the curb catches it.'],
-        ['list:Early warning device,Spare tire,Jack,Wrench,Flashlight', 'A stalled car needs its **early warning device**, the reflective triangle, placed in front and behind. On a dark road, farther is better.'],
+        ['list:Early warning device,Spare tire,Jack,Wrench,Flashlight', 'A stalled car needs its **early warning device**, the reflective triangle, placed in front and behind, at least **4 meters** away. Motorcycles are exempt from carrying one.'],
       ],
       remember: ['Children 6 and below never sit in front.', 'Car seat for 12 and below, unless over 150 cm.', 'Downhill parking: wheels toward the curb.'],
       quiz: [

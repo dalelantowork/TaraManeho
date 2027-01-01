@@ -25,7 +25,7 @@ const fresh = () => ({
   scores: [],    // { test, title, right, total, at }
   days: {},      // '2027-01-31' -> true, for the streak
   journey: {},   // license checklist
-  settings: { auto: true, voice: false, fx: true, goal: 2 },
+  settings: { auto: true, voice: false, fx: true, goal: 2, series: 'moto' },
   lastPop: 0,
 });
 

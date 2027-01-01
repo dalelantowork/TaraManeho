@@ -60,7 +60,7 @@ export default {
     { test: 't12', title: 'Finale: The Last Question', hook: 'Kuya Migs closes the folder. “One more.”' },
     { id: 'ev', title: 'Special: The Silent Car', hook: 'After the credits. A quiet hum. Season two?', level: 'For later', link: 'ev', video: 'driving electric car Philippines beginner license code B',
       scenes: [
-        ['ev', 'For the future: your **electric car**. It is still a car, so you add **DL code B** to your license, with a practical course for cars.'],
+        ['ev', 'For the future: your **electric car**. It is still a car, so you add **DL code B** to your license. When you are ready, tap **Car** at the top of the home screen. That story has begun.'],
         ['vs:Same;signs;right of way|New;size;charging', 'Everything you learned about **signs, lines, right of way and the law** comes with you. What is new is the size, parking, and charging.'],
         ['vs:E-motorcycle;code A;registered|Slow e-bike;limited;roads', 'Electric **motorcycles** above 50 km/h need a license and registration like gas ones. Small e-bikes have road bans, especially on major Metro Manila roads.'],
         ['big:0 sound|so look twice', 'EVs are **silent and quick**. Pedestrians will not hear you, and full power arrives instantly. Gentle foot, same as your gentle wrist.'],

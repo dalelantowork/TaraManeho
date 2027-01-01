@@ -1,7 +1,7 @@
 # TaraManeho
 
-Learn to ride and pass the LTO exam, one short episode at a time. 52 episodes, 13 tests, a 40-question
-mock exam, and a quiet memory engine that brings back what you missed.
+Learn to ride and pass the LTO exam, one short episode at a time. Two stories, Motor (52 episodes)
+and Car (27 episodes), 19 tests, two 40-question mock exams, and a quiet memory engine that brings back what you missed.
 
 It is an installable web app. Android installs it from Chrome with its own icon, full screen, and it works
 offline. When you push to GitHub, the phone updates itself. Nothing to reinstall.
@@ -27,7 +27,7 @@ About a minute later the new version is live. The phone picks it up the next tim
 
 | I want to change | File |
 | --- | --- |
-| Episodes, explanations, questions | `data/season-1.js` to `season-7.js`, `season-extra.js` |
+| Episodes, explanations, questions | `data/season-1.js` to `season-7.js`, `season-extra.js`, and for cars `data/car-1.js`, `car-2.js` |
 | The Remember tab and license checklist | `data/notes.js` |
 | Source links | `data/links.js` |
 | Road signs | `data/signs.js` (words), `js/signs.js` (drawings) |

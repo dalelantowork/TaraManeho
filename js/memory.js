@@ -1,6 +1,6 @@
 // The quiet memory engine. Missed questions come back at random moments, unannounced.
 import { store } from './store.js';
-import { QUESTIONS, EPISODES, TESTS, SEASONS } from '../data/index.js';
+import { QUESTIONS, EPISODES, SEASONS, SERIES } from '../data/index.js';
 const HOUR = 36e5, DAY = 24 * HOUR;
 const GAPS = [0.5, 1, 3, 7, 14, 30]; // days until a question returns, by strength
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -33,8 +33,11 @@ const mixIn = (have, n) => { // weakest first, from anything already met
     .map(([id, m]) => [id, m.w * 2 - m.b + Math.random() * 2]).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => QUESTIONS[id]);
 };
 export function buildTest(t) {
-  if (t === 'mock') {
-    const all = Object.values(QUESTIONS).filter(q => q.ep !== 'ev');
+  if (t === 'mock' || t === 'mockcar') {
+    // the car exam mixes the car series with the road rules every driver must know
+    const sr = SERIES.find(x => x.mock === t), eps = new Set([...sr.episodes, ...sr.shared.flatMap(s => s.items.filter(x => x.quiz))].map(e => e.id)); eps.delete('ev');
+    if (t === 'mockcar') ['papers', 'kotse', 'ugali', 'renew', 'fines', 'crash', 'redcircle', 'triangle', 'blue'].forEach(x => eps.add(x));
+    const all = Object.values(QUESTIONS).filter(q => eps.has(q.ep));
     const signs = shuffle(all.filter(q => q.sign)).slice(0, 10), rest = all.filter(q => !q.sign);
     const must = shuffle(rest.filter(q => q.must)).slice(0, 22), got = new Set(must);
     return shuffle([...signs, ...must, ...shuffle(rest.filter(q => !got.has(q))).slice(0, 8)]);
@@ -42,7 +45,7 @@ export function buildTest(t) {
   if (t === 'signs') return shuffle(Object.values(QUESTIONS).filter(q => q.sign)).slice(0, 10);
   if (t === 'quick') { const s = []; for (let i = 0; i < 20 && s.length < 5; i++) { const q = surprise(); if (q && !s.includes(q)) s.push(q); } return shuffle([...s, ...mixIn(s, 5 - s.length)]); }
   if (t === 'review') return review(10);
-  if (/^rs\d+$/.test(t)) { const s = SEASONS.find(x => 'r' + x.id === t); return s ? shuffle(s.items.filter(x => x.quiz).flatMap(e => ofEpisode(e.id))).slice(0, 10) : []; }
+  if (/^r[sc]\d+$/.test(t)) { const s = SEASONS.find(x => 'r' + x.id === t); return s ? shuffle(s.items.filter(x => x.quiz).flatMap(e => ofEpisode(e.id))).slice(0, 10) : []; }
   const own = shuffle(t.covers.flatMap(ofEpisode)).sort((a, b) => b.must - a.must).slice(0, 8);
   const old = mixIn(t.covers.flatMap(ofEpisode), 3);
   const extra = shuffle(t.covers.flatMap(ofEpisode).filter(q => !own.includes(q))).slice(0, Math.max(0, 10 - own.length - old.length));
@@ -56,12 +59,12 @@ function review(n) {
 }
 export const PASS = .8;
 export const best = id => store.data.scores.filter(s => s.test === id).reduce((m, s) => Math.max(m, s.right / s.total), -1);
-export function readiness() {
-  const d = store.data, eps = EPISODES.filter(e => e.id !== 'ev'), musts = Object.values(QUESTIONS).filter(q => q.must);
+export function readiness(sr) {
+  const d = store.data, eps = [...sr.episodes, ...sr.shared.flatMap(s => s.items.filter(x => x.quiz))].filter(e => e.id !== 'ev'), ids = new Set(eps.map(e => e.id)), musts = Object.values(QUESTIONS).filter(q => q.must && ids.has(q.ep));
   const seen = eps.filter(e => d.watched[e.id]).length / eps.length;
   const strong = musts.reduce((s, q) => s + Math.min((d.memory[q.id] || { b: 0 }).b, 3) / 3, 0) / musts.length;
-  const mocks = d.scores.filter(s => s.test === 'mock').slice(-3);
+  const mocks = d.scores.filter(s => s.test === sr.mock).slice(-3);
   const mock = [0, 1, 2].reduce((s, i) => s + (mocks[i] ? Math.min(1, mocks[i].right / mocks[i].total / PASS) : 0), 0) / 3;
   return Math.round((seen * .35 + strong * .35 + mock * .3) * 100);
 }
-export const testsPassed = () => TESTS.filter(t => best(t.test) >= PASS).length;
+export const testsPassed = sr => sr.tests.filter(t => best(t.test) >= PASS).length;
