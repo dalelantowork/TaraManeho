@@ -1,0 +1,6 @@
+{
+  "name": "taramaneho",
+  "private": true,
+  "type": "module",
+  "scripts": { "check": "node tools/check.mjs", "build": "node tools/stamp.mjs" }
+}
